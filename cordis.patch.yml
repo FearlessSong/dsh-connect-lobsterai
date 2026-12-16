@@ -1,0 +1,5 @@
+# 注册 LobsterAI 模型供应商；不修改 profile 的默认模型。
+# 插件复用本机 LobsterAI 桌面端的登录态，不发起额外 OAuth 登录。
+- insert:
+    - id: dsh-connect-lobsterai
+      name: dsh-connect-lobsterai

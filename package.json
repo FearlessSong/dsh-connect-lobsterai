@@ -1,0 +1,67 @@
+{
+  "name": "dsh-connect-lobsterai",
+  "version": "0.1.0",
+  "description": "将本机登录的 LobsterAI 模型接入 DeepSeek Harness：每次刷新按上游目录读取积分倍率，支持逐模型图片输入与默认推理强度、多账号切换与账号池自动换号、每日签到与只读积分概览。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brick0808/dsh-connect-lobsterai.git"
+  },
+  "homepage": "https://github.com/brick0808/dsh-connect-lobsterai#readme",
+  "bugs": {
+    "url": "https://github.com/brick0808/dsh-connect-lobsterai/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "^0.3.0-rc.3"
+  },
+  "main": "lib/index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon.svg": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.1-rc.1 <5.0.0",
+    "@deepseek-ai/dsh-home-paths": ">=0.1.7-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.7-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.1.7-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-llm-pi-ai": ">=0.1.7-rc.1 <0.4.0-0",
+    "@earendil-works/pi-ai": ">=1.0.0-0 <2.0.0",
+    "react": "^18.2.0 || ^19.3.1",
+    "react-dom": "^18.2.0 || ^19.3.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "platform": "web"
+    }
+  }
+}

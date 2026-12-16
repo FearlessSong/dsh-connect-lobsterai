@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-connect-lobsterai",
+    "description": "Connects models from a locally signed-in LobsterAI desktop session to DSH. Each refresh reads every model's credit multiplier from the upstream catalog, with per-model image input and default reasoning effort, multiple accounts with pool failover, daily check-in, and read-only credit readouts on the settings card and as a composer pill."
+  }
+}
