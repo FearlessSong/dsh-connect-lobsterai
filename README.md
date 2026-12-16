@@ -54,14 +54,22 @@
 - 已在本机安装并登录 LobsterAI 桌面端；插件通过本机登录态连接 LobsterAI，不提供独立的账号登录页或 OAuth 流程。
 - 当前主要面向 Windows；其它系统路径与桌面端实现尚未适配。
 
-### 从 GitHub 安装
+### 从 npm 安装（推荐）
+
+在 DSH 插件管理器中添加包名 `dsh-connect-lobsterai`，或执行：
+
+```sh
+dsh plugin --profile desktop add dsh-connect-lobsterai
+```
+
+### 从 GitHub 源码安装
 
 ```sh
 git clone https://github.com/brick0808/dsh-connect-lobsterai.git
 cd dsh-connect-lobsterai
 ```
 
-仓库已包含构建产物 `lib/index.js` 与 `lib/client.js`，普通安装**不需要**执行 `npm install` 或构建。随后任选一种方式安装到 DSH：
+如需使用源码或本地开发版本，仓库已包含构建产物 `lib/index.js` 与 `lib/client.js`，普通安装**不需要**执行 `npm install` 或构建。随后任选一种方式安装到 DSH：
 
 1. **插件管理器**：打开 DSH 的 **插件 → 添加本地插件**，选择克隆下来的 `dsh-connect-lobsterai` 目录。
 2. **DSH CLI**（命令形式随 DSH 版本可能略有差异）：
