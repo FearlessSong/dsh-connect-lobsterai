@@ -22,6 +22,30 @@
 - **每日签到**：卡片读取当前活动的今日状态；未签到时显示「立即签到」，仅在用户点击后提交一次签到（带幂等键，重复提交按已签到处理）；已签到时只展示状态，不提供重复提交按钮。
 - **只读积分概览**：卡片显示可用积分、套餐、积分构成与到期日；输入框里的胶囊显示 `LobsterAI 积分 <余额>`（仅当当前会话选中的供应商是 `lobsterai`），点击可打开只读积分概览浮层并手动刷新。积分数据默认 10 秒内存缓存，胶囊每 5 分钟刷新一次。
 
+## 界面截图
+
+均为实际运行中的插件界面，只截取插件相关区域；账号标识已脱敏处理。积分、模型与目录为截图时的实时读数，会随账号和上游目录变化。
+
+### 设置页：积分构成与每日签到
+
+![LobsterAI 设置页：可用积分、积分构成与每日签到](docs/screenshots/settings-credits-checkin.png)
+
+### 设置页：账号池与自动换号
+
+![LobsterAI 设置页：账号与自动换号、账号池开关与导入当前本机账号](docs/screenshots/settings-accounts.png)
+
+### 设置页：模型目录、积分倍率与逐模型设置
+
+![LobsterAI 设置页：模型目录与积分倍率、批量开关、逐模型图片输入与默认推理强度](docs/screenshots/settings-models.png)
+
+### 输入框：积分胶囊与只读积分概览
+
+当前会话选中 LobsterAI 模型时，输入框右侧显示 `LobsterAI 积分 <余额>` 胶囊；点击胶囊可展开只读积分概览。
+
+![LobsterAI 输入框中的积分胶囊与当前模型](docs/screenshots/composer-credit-pill.png)
+
+![点击积分胶囊后展开的只读积分概览：可用积分、积分构成与到期日](docs/screenshots/composer-credit-popover.png)
+
 ## 安装方式
 
 ### 前置条件
@@ -106,6 +130,7 @@ cd dsh-connect-lobsterai
 - `src/api.js` / `src/local-login.js`：LobsterAI HTTP 接口与只读 SQLite 登录读取；
 - `src/client/`：设置卡片、批量开关、输入框积分胶囊与概览浮层，样式仅使用 DSH 主题令牌；
 - `lib/`：已构建的 Host 与 Client 产物，由 DSH 运行时加载；
+- `docs/screenshots/`：README 使用的插件界面截图；
 - `locale/`、`icon.svg`、`cordis.patch.yml`：插件元数据、图标与启用补丁；
 - `scripts/build.mjs`：esbuild 构建脚本。
 
