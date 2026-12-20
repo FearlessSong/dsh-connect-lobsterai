@@ -114,6 +114,8 @@ export const zh = {
   close: '关闭',
   busy: '处理中…',
   errorPrefix: '操作失败',
+  sidebarToggleLabel: '在侧边栏显示',
+  sidebarToggleHint: '在 DSH 侧边栏加一个 LobsterAI 图标，点开就是这一页。只改导航，不改任何模型请求。',
 }
 
 export const en = {
@@ -232,6 +234,8 @@ export const en = {
   close: 'Close',
   busy: 'Working…',
   errorPrefix: 'Action failed',
+  sidebarToggleLabel: 'Show in sidebar',
+  sidebarToggleHint: 'Adds a LobsterAI icon to the DSH sidebar that opens this page. Navigation only: no model request changes.',
 }
 
 export function formatTemplate(template, vars = {}) {

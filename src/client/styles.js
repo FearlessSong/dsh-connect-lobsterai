@@ -15,6 +15,10 @@ export const LOBSTER_CSS = `
   box-sizing: border-box;
 }
 .lb-scope *, .lb-scope *::before, .lb-scope *::after { box-sizing: border-box; }
+/* 整页版（sidebar 点开的 main 面板）：容器自己滚动，顶栏 sticky 始终可见。
+   设置页那一节由面板自己滚动，所以不加这一层，免得出现两根滚动条。 */
+.lb-page-scroller { height: 100%; overflow-y: auto; overflow-x: hidden; min-height: 0; }
+.lb-page-scroller .lb-header { position: sticky; top: 0; z-index: 5; background: var(--dsw-alias-bg-layer-1); padding-top: 10px; }
 .lb-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .lb-header-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .lb-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

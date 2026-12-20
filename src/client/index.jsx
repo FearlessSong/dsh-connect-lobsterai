@@ -371,6 +371,7 @@ export function LobsterSettingsCard(props) {
           <ImportIcon />
           {busy === 'import' ? t('importing') : t('importLocal')}
         </button>
+        <SidebarToggle t={t} />
       </div>
     </div>
   )
@@ -845,11 +846,131 @@ function SettingsNavIcon(props) {
   return <NavIcon size={size} active={props?.active !== false} />
 }
 
+/* ------------------------------------------------------------------
+ * 侧边栏插件入口（与 dsh-connect-workbuddy 的 sidebar.panellist + main 同一套做法）
+ *
+ * `main` 是 keyed 槽位，键必须与 `sidebar.panellist` 里的 id 一致：
+ * 侧边栏按 id 派发中央面板。
+ * ------------------------------------------------------------------ */
+const PANEL_ID = 'dsh-connect-lobsterai'
+const SIDEBAR_PREF_KEY = 'dsh-connect-lobsterai:sidebarRow'
+let sidebarRowState = null
+const sidebarRowListeners = []
+
+/** 未显式关掉过就是显示：这是新功能，默认给它一个入口。 */
+function sidebarRowWanted() {
+  if (sidebarRowState !== null) return sidebarRowState
+  try {
+    return localStorage.getItem(SIDEBAR_PREF_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
+
+function setSidebarRowWanted(next) {
+  sidebarRowState = next === true
+  try {
+    localStorage.setItem(SIDEBAR_PREF_KEY, sidebarRowState ? '1' : '0')
+  } catch {
+    /* 隐私模式等场景写不进去也没关系，本会话内仍然生效 */
+  }
+  for (const listener of [...sidebarRowListeners]) {
+    try {
+      listener(sidebarRowState)
+    } catch (error) {
+      console.error('[dsh-connect-lobsterai] 侧边栏开关监听器执行失败：', error)
+    }
+  }
+}
+
+function subscribeSidebarRowWanted(listener) {
+  sidebarRowListeners.push(listener)
+  return () => {
+    const index = sidebarRowListeners.indexOf(listener)
+    if (index >= 0) sidebarRowListeners.splice(index, 1)
+  }
+}
+
+/** 整页版外面套一层自己滚动的容器；设置页那节由面板自己滚，不加这层。 */
+function SidebarPageScroll(props) {
+  return (
+    <div className="lb-page-scroller">
+      <LobsterSettingsCard {...props} />
+    </div>
+  )
+}
+
+/**
+ * 开关单独包一层。状态存在模块级变量里而不是 React state，
+ * 点一下不会让外层卡片重渲染，checkbox 的勾选态就会停在旧值上。
+ * 这里自己订阅变更、自己 re-render，和状态存放的位置解耦。
+ */
+function SidebarToggle({ t }) {
+  const [, force] = useState(0)
+  useEffect(() => subscribeSidebarRowWanted(() => force(value => value + 1)), [])
+  return (
+    <label className="lb-check lb-sidebar-toggle" title={t('sidebarToggleHint')}>
+      <input
+        type="checkbox"
+        checked={sidebarRowWanted()}
+        onChange={event => setSidebarRowWanted(event.target.checked)}
+      />
+      {t('sidebarToggleLabel')}
+    </label>
+  )
+}
+
+function PanelNavIcon(props) {
+  const size = typeof props?.size === 'number' && Number.isFinite(props.size) ? props.size : 16
+  return <NavIcon size={size} active={props?.active !== false} />
+}
+
+/** 整页面板：不管侧边栏那一行开着没有都存在，整页和设置页共用同一张卡片。 */
+function registerMainPage(ctx, t, namespace) {
+  try {
+    return ctx.slots.inject('main', () => ctx.slots.register({
+      name: 'main',
+      key: PANEL_ID,
+      locale: namespace,
+      inject: () => ({ t, surface: 'page' }),
+    }, (props) => props.surface === 'page'
+      ? <SidebarPageScroll {...props} />
+      : <LobsterSettingsCard {...props} />))
+  } catch (error) {
+    console.error('[dsh-connect-lobsterai] 整页面板注册失败（不影响其余功能）：', error)
+  }
+}
+
+let panelRowDisposers = []
+
+/** 侧边栏那一行；先撤再注册，因为同一个 id 不能重复注册。 */
+function syncPanelRow(ctx, t, namespace) {
+  for (const dispose of panelRowDisposers.splice(0)) {
+    try { dispose() } catch { /* ignore */ }
+  }
+  if (!sidebarRowWanted()) return
+  try {
+    panelRowDisposers.push(ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+      name: 'sidebar.panellist',
+      id: PANEL_ID,
+      order: 40,
+      label: () => t('navTitle'),
+      locale: namespace,
+    }, PanelNavIcon)))
+  } catch (error) {
+    console.error('[dsh-connect-lobsterai] 侧边栏入口注册失败（不影响其余功能）：', error)
+  }
+}
+
 export function apply(ctx) {
   try {
     const namespace = 'dsh-connect-lobsterai'
     ctx.effect(() => ctx.locale.register(namespace, { zh, en }), 'dsh-connect-lobsterai: client copy')
     const t = ctx.locale.bind(namespace)
+
+    registerMainPage(ctx, t, namespace)
+    ctx.effect(() => subscribeSidebarRowWanted(() => syncPanelRow(ctx, t, namespace)), 'dsh-connect-lobsterai: sidebar row toggle')
+    syncPanelRow(ctx, t, namespace)
 
     ctx.slots.inject('settings.section', () => {
       const disposers = []
